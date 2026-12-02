@@ -1,0 +1,13 @@
+@host = http://localhost:5080
+
+### Valid comparison (expect 60 / Moderate)
+POST {{host}}/api/similarity/compare
+Content-Type: application/json
+
+{ "text1": "I love learning programming", "text2": "I enjoy learning programming" }
+
+### Empty text (expect 400)
+POST {{host}}/api/similarity/compare
+Content-Type: application/json
+
+{ "text1": "   ", "text2": "Hello" }

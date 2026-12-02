@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "TextMatch API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Moderate - example (60%)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"I love learning programming\",\n  \"text2\": \"I enjoy learning programming\"\n}"
+        }
+      }
+    },
+    {
+      "name": "High - identical after cleaning (100%)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"Hello, World!\",\n  \"text2\": \"hello world\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Low - no overlap (0%)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"The cat sleeps\",\n  \"text2\": \"Dogs run fast\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid - empty text1 (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"\",\n  \"text2\": \"Hello\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid - punctuation only (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"!!! ???\",\n  \"text2\": \"Hello\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid - missing text2 (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/similarity/compare",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text1\": \"Hello\"\n}"
+        }
+      }
+    }
+  ]
+}
