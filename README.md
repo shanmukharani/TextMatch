@@ -1,46 +1,89 @@
+
 # TextMatch – Text Similarity Checker API
 
-A small ASP.NET Core (.NET 10) Web API that compares two texts and returns a
-**Jaccard similarity** percentage with a Low / Moderate / High classification.
-No database: everything is computed on the submitted text.
+A lightweight REST API built using C# and ASP.NET Core (.NET 10) that compares two text inputs using the Jaccard Similarity algorithm. It returns a similarity percentage, common words, and a classification of Low, Moderate, or High.
 
-## How it works
+## How It Works
 
-1. **Preprocess** – lowercase, remove apostrophes, replace other punctuation with spaces, collapse whitespace.
-2. **Tokenize** – split into words.
-3. **Sets** – A and B are the *unique* words of each text.
-4. **Jaccard** – `J(A,B) = |A ∩ B| / |A ∪ B| × 100`
+1. **Preprocess** – Converts text to lowercase, removes apostrophes, replaces other punctuation with spaces, and collapses whitespace.
+2. **Tokenize** – Splits the processed text into individual words.
+3. **Create Sets** – Converts words into unique word sets (A and B).
+4. **Calculate Similarity** – Uses Jaccard Similarity to measure word overlap.
 
-Example: `I love learning programming` vs `I enjoy learning programming`
-- A = {i, love, learning, programming}, B = {i, enjoy, learning, programming}
-- Common = 3, Union = 5 → **60%** → Moderate
+**Formula:**
 
-### Classification (configurable in `appsettings.json`)
+J(A, B) = |A ∩ B| / |A ∪ B| × 100
 
-| Score | Level |
+### Example
+
+Text 1: `I love learning programming`
+
+Text 2: `I enjoy learning programming`
+
+- A = {i, love, learning, programming}
+- B = {i, enjoy, learning, programming}
+- Common words = 3
+- Total unique words = 5
+
+**Similarity = (3 / 5) × 100 = 60% (Moderate)**
+
+### Classification
+
+The similarity thresholds are configurable in `appsettings.json`.
+
+| Similarity Score | Classification |
 |---|---|
-| < 30% | Low |
-| 30% – < 70% | Moderate |
-| ≥ 70% | High |
+| Below 30% | Low |
+| 30% to below 70% | Moderate |
+| 70% and above | High |
 
-## Run
+## Tech Stack
 
-```bash
-dotnet run
-# listens on http://localhost:5080
+- C#
+- ASP.NET Core Web API (.NET 10)
+- Jaccard Similarity Algorithm
+- Postman / curl
+- Git and GitHub
+
+## Project Structure
+
+```text
+TextMatch/
+├── Controllers/
+│   └── SimilarityController.cs       # Handles API requests and responses
+├── Models/
+│   └── TextComparisonRequest.cs      # Defines the input text structure
+├── DTOs/
+│   └── SimilarityResponse.cs         # Defines the API response structure
+├── Services/
+│   ├── ISimilarityService.cs         # Defines the similarity service contract
+│   └── SimilarityService.cs          # Implements the Jaccard similarity logic
+├── Utilities/
+│   └── TextPreprocessor.cs           # Cleans and tokenizes input text
+├── postman/
+│   └── TextMatch.postman_collection.json  # Contains API test requests
+├── Program.cs                        # Configures and starts the application
+├── appsettings.json                  # Stores application configuration
+├── TextMatch.csproj                  # Defines project settings and dependencies
+└── README.md                         # Documents the project
 ```
 
-In GitHub Codespaces, open the forwarded port 5080 (set visibility as needed).
+## API Endpoint
 
-## Endpoint
+**Method:** `POST`
 
-`POST /api/similarity/compare`
+**Endpoint:** `/api/similarity/compare`
+
+### Request Body
 
 ```json
-{ "text1": "I love learning programming", "text2": "I enjoy learning programming" }
+{
+  "text1": "I love learning programming",
+  "text2": "I enjoy learning programming"
+}
 ```
 
-Response (200):
+### Sample Response (200 OK)
 
 ```json
 {
@@ -57,15 +100,85 @@ Response (200):
 }
 ```
 
-Validation errors (400, `application/problem+json`): missing/empty/whitespace-only text,
-text over 10,000 characters, or text with no letters/digits (e.g. `"!!!"`).
+### Input Validation
+
+The API returns HTTP 400 Bad Request with `application/problem+json` error details for:
+
+- Missing, empty, or whitespace-only text.
+- Text exceeding 10,000 characters.
+- Text containing no letters or digits (e.g., `"!!!"`).
+
+## Run Locally
+
+### Prerequisites
+
+- .NET 10 SDK
+- Visual Studio Code
+
+### Steps
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/shanmukharani/TextMatch.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd TextMatch
+   ```
+
+3. Restore dependencies:
+
+   ```bash
+   dotnet restore
+   ```
+
+4. Build the project:
+
+   ```bash
+   dotnet build
+   ```
+
+5. Run the application:
+
+   ```bash
+   dotnet run
+   ```
+
+The API will start at the local URL displayed in the terminal.
+
+### Test the API
+
+Use Postman or curl to send a POST request to `/api/similarity/compare`.
+
+Example using curl:
+
+```bash
+curl -X POST http://localhost:5000/api/similarity/compare \
+-H "Content-Type: application/json" \
+-d '{"text1":"I love learning programming","text2":"I enjoy learning programming"}'
+```
+
+Replace port `5000` with the port displayed in your terminal.
 
 ## Testing
 
-- `TextMatch.http` (VS Code REST Client) or import `postman/TextMatch.postman_collection.json` into Postman.
+The API was tested with the following scenarios:
+
+- Identical text inputs.
+- Partial similarity between texts.
+- Texts with no common words.
+- Case-insensitive comparison.
+- Punctuation handling.
+- Empty input validation.
+- Whitespace-only input validation.
 
 ## Limitations
 
-Jaccard measures **word overlap**, not meaning. Sentences with the same meaning but
-different words score low. This is a text similarity checker, not an AI plagiarism detector.
-Also: word order is ignored, and no stemming/stop-word removal is applied.
+- Jaccard measures word overlap, not semantic meaning.
+- Sentences with the same meaning but different words may receive low similarity scores.
+- Word order is ignored.
+- No stemming or stop-word removal is applied.
+- This is a text similarity checker, not an AI plagiarism detector.
